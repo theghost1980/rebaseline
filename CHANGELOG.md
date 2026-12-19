@@ -7,9 +7,9 @@
 - **`0.1.0`** is published as `latest` once beta testers have used rebaseline on their own projects and no serious bug is open. A serious bug is one that writes to the wrong file or loses data, breaks `review` or `pull`, or makes rebaseline fail on a supported system.
 - **After `0.1.0`**, while the version is `0.x`, a minor version (`0.2.0`) can change behavior and a patch version (`0.1.1`) only fixes bugs.
 
-## Unreleased
+## 0.1.0-beta.3 (2026-12-19)
 
-- Reviewing a report again after accepting some of its screenshots no longer offers to write them over an identical baseline of another project, screenshot or system. The baseline that already holds the accepted image is used, or the screenshot cannot be accepted when nothing tells the files apart.
+- Reviewing a report again after accepting some of its screenshots no longer offers to write them over an identical baseline of another project, screenshot or system. The baseline that already holds the accepted image is used, or the screenshot cannot be accepted when nothing tells the files apart. Thanks to @Lootjs for the report and the fix (#20).
 
 ## 0.1.0-beta.2 (2026-11-02)
 
