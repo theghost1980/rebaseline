@@ -54,6 +54,26 @@ describe('rebaseline review', () => {
     ]);
   });
 
+  it('keeps the accepted baseline as the target when the same report is reviewed again', async () => {
+    const { root, project } = await makeRepo();
+    const reportDir = path.join(tempDir(), 'report');
+    cpSync(path.join(fixtureDir, 'report'), reportDir, { recursive: true });
+    // first-default-win32.png starts out identical to hero-default-win32.png.
+    const hero = 'fixtures/pw-project/tests/visual.spec.ts-snapshots/hero-default-win32.png';
+
+    for (let round = 0; round < 2; round++) {
+      const cli = runCli(['review', '--report', reportDir, '--no-open'], project);
+      const page = await connect(cli);
+      const id = page.find('default', 'changed screenshot');
+      expect(page.state.shots.find((s) => s.id === id)).toMatchObject({ target: hero });
+      expect((await page.accept(id)).status).toBe(200);
+      await page.done();
+      expect(await cli.exit).toBe(0);
+    }
+
+    expect((await runGit(['status', '--porcelain', '--untracked-files=all'], root)).trimEnd()).toBe(` M ${hero}`);
+  });
+
   it('replaces a Git LFS pointer with the accepted image, and puts the pointer back on reject', async () => {
     const { root, project } = await makeRepo();
     // The repository keeps this baseline in Git LFS and the image was never downloaded.

@@ -217,6 +217,45 @@ describe('resolveShot', () => {
     expect(resolveShot({ projectName: 'chromium' }, shot({}), index, null)).toMatchObject({ reason: 'ambiguous', candidates: files });
   });
 
+  describe('when a baseline already holds the actual image, as after accepting from the same report', () => {
+    const actualHash = sha1('actual');
+
+    it('does not pick the identical baseline of another project', () => {
+      const index = baselines({ [expectedHash]: ['s/hero-tablet-win32.png'], [actualHash]: ['s/hero-desktop-win32.png'] });
+      expect(resolveShot({ projectName: 'desktop' }, shot({}), index)).toEqual({
+        status: 'resolved',
+        kind: 'changed',
+        target: 's/hero-desktop-win32.png',
+        via: 'tracked',
+      });
+    });
+
+    it('does not pick the identical baseline of another screenshot', () => {
+      const index = baselines({ [expectedHash]: ['s/second-chromium-win32.png'], [actualHash]: ['s/hero-chromium-win32.png'] });
+      expect(resolveShot({ projectName: 'chromium' }, shot({}), index)).toMatchObject({ status: 'resolved', target: 's/hero-chromium-win32.png' });
+    });
+
+    it('does not pick the identical baseline of another system', () => {
+      const index = baselines({ [expectedHash]: ['s/hero-chromium-win32.png'], [actualHash]: ['s/hero-chromium-linux.png'] });
+      expect(resolveShot({ projectName: 'chromium' }, shot({}), index, 'linux')).toMatchObject({ status: 'resolved', target: 's/hero-chromium-linux.png' });
+    });
+
+    it('leaves the screenshot unresolved when nothing tells the files apart', () => {
+      const index = baselines({ [expectedHash]: ['b/hero-chromium.png'], [actualHash]: ['a/hero-chromium.png'] });
+      expect(resolveShot({ projectName: 'chromium' }, shot({}), index)).toEqual({
+        status: 'unresolved',
+        kind: 'changed',
+        reason: 'ambiguous',
+        candidates: ['a/hero-chromium.png', 'b/hero-chromium.png'],
+      });
+    });
+
+    it('still resolves its own baseline when another screenshot already looks like the new image', () => {
+      const index = baselines({ [expectedHash]: ['s/hero-chromium.png'], [actualHash]: ['s/logo-chromium.png'] });
+      expect(resolveShot({ projectName: 'chromium' }, shot({}), index)).toMatchObject({ status: 'resolved', target: 's/hero-chromium.png' });
+    });
+  });
+
   it('never uses the system to choose between different screenshots', () => {
     const files = ['s/logo-firefox-linux.png', 's/icon-webkit-win32.png'];
     expect(resolveShot({ projectName: 'chromium' }, shot({}), baselines({ [expectedHash]: files }), 'linux')).toMatchObject({ reason: 'ambiguous' });

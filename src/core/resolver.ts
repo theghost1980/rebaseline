@@ -118,7 +118,8 @@ export function resolveShot(
   const tracked = baselines.index.get(shot.expected.sha1) ?? [];
   const lfs = shot.expected.sha256 ? (baselines.lfsIndex?.get(shot.expected.sha256) ?? []) : [];
   if (tracked.length + lfs.length > 0) {
-    const result = choose([...new Set([...tracked, ...lfs])].sort(), 'tracked', failure, shot, platform);
+    const updated = baselines.index.get(shot.actual.sha1) ?? [];
+    const result = choose([...new Set([...tracked, ...lfs, ...updated])].sort(), 'tracked', failure, shot, platform);
     return result.status === 'resolved' && lfs.includes(result.target) ? { ...result, via: 'lfs' } : result;
   }
   const untracked = baselines.untrackedIndex?.get(shot.expected.sha1) ?? [];
